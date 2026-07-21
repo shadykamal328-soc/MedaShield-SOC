@@ -1,0 +1,82 @@
+﻿4730 @app.callback(
+4732 Output('session-runtime-store', 'data'),
+4753 @app.callback(
+4755 Output('alerts-ws', 'url'),
+4966 Output('client-location-store', 'data'),
+4975 @app.callback(
+4977 [Output('nav-dashboard', 'className'), Output('nav-network', 'className'), Output('nav-alerts', 'className'), Output('nav-activities', 'className'), Output('nav-data', 'className'), Output('nav-splunk', 'className'), Output('nav-settings', 'className'),
+4979 Output('dashboard-page-root', 'style'), Output('network-page-root', 'style'), Output('alerts-page-root', 'style'), Output('activities-page-root', 'style'), Output('data-page-root', 'style'), Output('splunk-page-root', 'style'), Output('settings-page-root', 'style'), Output('profile-page-root', 'style')],
+5014 @app.callback(
+5016 Output('ws-dummy-output', 'children'),
+5137 @app.callback(
+5139 Output('ws-health-store', 'data'),
+5179 @app.callback(
+5181 Output('live-data-store', 'data'),
+5493 Output('map-title', 'children'),
+5500 @app.callback(
+5502 [Output('val-total-traffic', 'children'), Output('val-normal-traffic', 'children'),
+5504 Output('val-icmp', 'children'), Output('val-web', 'children')],
+5546 @app.callback(
+5548 [Output('chart-threat-breakdown', 'figure'), Output('chart-radar', 'figure'),
+5550 Output('chart-donut', 'figure'), Output('chart-network-traffic', 'figure'),
+5552 Output('radar-title-container', 'children'), Output('play-audio-signal', 'data'),
+5554 Output('metrics-memory', 'data')],
+5741 @app.callback(
+5743 [Output('live-feed-list', 'children'), Output('blocked-ips-list', 'children')],
+5831 @app.callback(
+5833 Output('chart-map', 'figure'),
+5874 @app.callback(
+5876 [Output('logs-table', 'data'), Output('alerts-total-count', 'children'),
+5878 Output('alerts-critical-count', 'children'), Output('alerts-high-count', 'children'),
+5880 Output('alerts-medium-count', 'children'), Output('alerts-low-count', 'children'),
+5882 Output('alerts-table', 'data')],
+5968 @app.callback(
+5970 [Output('output-image-upload', 'children'), Output('top-nav-avatar', 'children'), Output('user-name-display', 'children'), Output('save-msg', 'children')],
+6007 @app.callback(
+6009 Output('search-modal', 'is_open'),
+6026 @app.callback(
+6028 Output('nav-search-results', 'children'),
+6132 @app.callback(
+6134 [Output('notifications-panel', 'is_open'),
+6136 Output('notification-panel-list', 'children'),
+6138 Output('notification-count-badge', 'children')],
+6245 Output('main-container', 'className'),
+6253 @app.callback(
+6255 Output('theme-store', 'data'),
+6282 @app.callback(
+6284 [Output('search-modal', 'className'),
+6286 Output('notifications-panel', 'className')],
+6309 @app.callback(
+6311 Output("health-cards-container", "children"),
+6336 @app.callback(
+6338 [Output('btn-monitor-toggle', 'children'), Output('btn-monitor-toggle', 'style')],
+6457 Output('play-audio-signal', 'id'),
+6464 @app.callback(
+6465 [Output('btn-enable-audio', 'children'), Output('btn-enable-audio', 'className')],
+6488 @app.callback(
+6490 [Output('old-logs-table', 'data'), Output('old-logs-info', 'children')],
+6665 @app.callback(
+6667 Output("download-dataframe-csv", "data"),
+6709 @app.callback(
+6711 Output('profile-region-value', 'children'),
+6739 @app.callback(
+6741 Output('brute-force-table', 'style_header'),
+6743 Output('brute-force-table', 'style_cell'),
+6792 @app.callback(
+6793 Output('privilege-escalation-table', 'style_header'),
+6794 Output('privilege-escalation-table', 'style_cell'),
+6859 @app.callback(
+6861 Output('splunk-block-feedback', 'children'),
+6863 Output('splunk-block-feedback', 'style'),
+6900 @app.callback(
+6901 Output('brute-force-table', 'data'),
+6902 Output('privilege-escalation-table', 'data'),
+6964 @app.callback(
+6965 Output('user-login-table', 'data'),
+7010 @app.callback(
+7011 Output('splunk-toast-store', 'data'),
+7055 @app.callback(
+7056 [Output('splunk-toast-container', 'children'),
+7057 Output('splunk-toast-store', 'data', allow_duplicate=True)],
+7114 @app.callback(
+7115 Output('login-failure-table', 'data'),

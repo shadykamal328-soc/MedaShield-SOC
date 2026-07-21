@@ -1,0 +1,58 @@
+services:
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: ../infra/Dockerfile.frontend
+    environment:
+      NODE_ENV: production
+      AUTH_SECRET: ${AUTH_SECRET:-change-me-in-production}
+      FASTAPI_BASE_URL: http://backend:8000
+    depends_on:
+      backend:
+        condition: service_started
+    expose:
+      - "3000"
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: ../infra/Dockerfile.backend
+    image: sentraiq-next-clone-backend
+    working_dir: /app
+    command: ["uvicorn", "api:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      API_PORT: "8000"
+      PORT: "8000"
+      FIREBASE_BRIDGE_ENABLED: "false"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      AUTH_SECRET: ${AUTH_SECRET:-change-me-in-production}
+      SENTRAIQ_WS_AUTH_REQUIRED: "true"
+    volumes:
+      - ../backend:/app
+      - ../ml-model:/ml-model:ro
+    depends_on:
+      redis:
+        condition: service_started
+    ports:
+      - "8000:8000"
+    expose:
+      - "8000"
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--appendonly", "no", "--save", ""]
+    expose:
+      - "6379"
+
+  nginx:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "8080:80"
+    depends_on:
+      frontend:
+        condition: service_started
+      backend:
+        condition: service_started

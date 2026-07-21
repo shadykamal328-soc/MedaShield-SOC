@@ -1,0 +1,79 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+venv/
+.venv/
+env/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+serviceAccountKey.json
+*.pem
+*.key
+
+# Logs and runtime files
+*.log
+runtime/
+*.pid
+*.tmp
+tmp/
+temp/
+
+# Large ML model artifacts
+*.pkl
+*.h5
+*.pt
+*.pth
+*.onnx
+*.joblib
+
+# Legacy duplicate source drops kept only for manual review
+sentraiq_dashboard_api_full/
+SentraIQ_full_clone_handoff_20260525_175122/
+
+# Training datasets and data files
+*.csv
+*.jsonl
+*.parquet
+dataset_analysis.json
+
+# Network captures (PCAPs)
+*.pcap
+*.pcapng
+
+# Traffic logs and application logs
+**/logs/
+backend/system_logs.json
+backend/traffic_counter.json
+backend/api_login_failure.json
+backend/api_user_login.json
+backend/dashboard_user_login.json
+
+# Large archives
+*.tar.gz
+*.zip
+*.7z
+*.gz
+*.bz2
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
