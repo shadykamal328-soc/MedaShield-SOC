@@ -114,10 +114,8 @@ mediasheild-soc/
 │   └── nginx/                # Reverse proxy Nginx configurations
 ├── docs/                     # Documentation & Project Audits
 │   ├── images/               # Screenshot asset folder
-│   ├── CLEANUP_REPORT.md     # Codebase cleanup & technical debt audit
 │   ├── PROJECT_REVIEW.md     # Senior engineering technical review
 │   └── social-preview.md     # OpenGraph GitHub social preview spec
-├── scripts/                  # Helper utilities and startup scripts
 └── .gitignore                # Git exclusion patterns
 ```
 
@@ -182,14 +180,17 @@ docker-compose -f infra/docker-compose.yml up --build
 
 ## 🔑 Environment Variables
 
-Create a `.env` file in the project root based on `.env.example`:
+Create a `.env` file in the project root based on `.env.example`. Docker Compose loads it for the frontend and backend. For the manual setup, copy the same file to `frontend/.env.local` as well. The dashboard refuses to start without `AUTH_SECRET`, and a user whose password variable is empty cannot sign in.
 
 | Variable Name | Description | Default / Example |
 |---|---|---|
 | `API_HOST` | FastAPI server binding address | `0.0.0.0` |
 | `API_PORT` | FastAPI server port | `8000` |
 | `FASTAPI_BASE_URL` | Base URL used by Next.js proxy | `http://127.0.0.1:8000` |
-| `AUTH_SECRET` | Secret token for session authentication | `your-production-secret-key` |
+| `AUTH_SECRET` | Required. Signs dashboard sessions and WebSocket tokens | output of `openssl rand -hex 32` |
+| `MEDASHIELD_ADMIN_PASSWORD` | Password for the `admin_sentra` dashboard user | *(choose one)* |
+| `MEDASHIELD_ANALYST_PASSWORD` | Password for the `analyst_sentra` dashboard user | *(choose one)* |
+| `MEDASHIELD_VIEWER_PASSWORD` | Password for the `viewer_sentra` dashboard user | *(choose one)* |
 | `SPLUNK_HEC_URL` | Splunk HTTP Event Collector endpoint | `https://splunk.hospital.local:8088/services/collector` |
 | `SPLUNK_TOKEN` | Splunk HEC Authentication Token | `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx` |
 | `FIREBASE_CREDENTIALS_FILE` | Path to Firebase admin credentials JSON | `path/to/serviceAccountKey.json` |
@@ -205,21 +206,13 @@ Create a `.env` file in the project root based on `.env.example`:
 
 ## 📷 Screenshots
 
-| Dashboard Overview | Live Threat Alerts |
+| SOC Dashboard | Live World Attack Map |
 |---|---|
-| ![Dashboard Overview](docs/images/dashboard.png) | ![Live Threat Alerts](docs/images/alerts.png) |
+| ![SOC dashboard](docs/images/dashboard_new_screenshot.png) | ![World attack map](frontend/artifacts/world-map/world-attack-map-desktop.png) |
 
-| System Architecture | ML Analytics Dashboard |
+| Training Data: Class Balance | Feature Correlation |
 |---|---|
-| ![System Architecture](docs/images/architecture.png) | ![ML Analytics](docs/images/analytics.png) |
-
----
-
-## 🎥 Demo
-
-- 🎥 **Video Walkthrough:** *(Link to YouTube / Loom demo)*
-- ⚡ **Live Interactive Demo:** *(Link to live hosted staging environment)*
-- 🖼️ **GIF Demonstration:** `docs/images/demo.gif`
+| ![Class distribution](ml-model/model/01_class_distribution.png) | ![Feature correlation heatmap](ml-model/model/03_correlation_heatmap.png) |
 
 ---
 
@@ -239,7 +232,8 @@ Create a `.env` file in the project root based on `.env.example`:
 This repository adheres to strict cybersecurity best practices:
 - **No Secrets Committed:** All API keys, passwords, and private tokens are loaded exclusively via environment variables (`.env`).
 - **No Private Datasets:** Raw PCAP files, CSV training datasets, and confidential logs are excluded via `.gitignore`.
-- **Pre-Commit Inspection:** Git tracking history has been cleansed of legacy test logs and large data files.
+- **Clean Working Tree:** Runtime state, backups and debug dumps are excluded via `.gitignore`.
+- **Dashboard Credentials:** User passwords and the session-signing secret are read from the environment; none are stored in the code.
 
 ---
 
@@ -256,8 +250,11 @@ Contributions are welcome! Please follow these steps:
 
 ## 👥 Authors
 
-- **Shady Kamal** — *Lead Security Operations Engineer & Developer* — [@shadykamal328-soc](https://github.com/shadykamal328-soc)
-- *MedaShield SOC Engineering Team*
+Graduation project, Faculty of Computers and Information, Kafr El-Sheikh University (2026), graded **Excellent**.
+
+- **Shady Kamal** — *Security Engineer: SIEM, IDS, network segmentation and system integration* — [@shadykamal328-soc](https://github.com/shadykamal328-soc)
+- **Team:** Mahmoud Mohamed Abdullatif, Mohamed Ahmed Atef, Mostafa Masoud, Majid Mustafa Abdullah, Ammar Walid, Linda Ali, Omnia Eshiba, Moustafa Helmy
+- **Supervisor:** Dr. Atrab Ahmed
 
 ---
 
