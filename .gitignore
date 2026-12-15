@@ -77,3 +77,8 @@ backend/dashboard_user_login.json
 Thumbs.db
 .vscode/
 .idea/
+
+# Runtime state written by the backend
+backend/persistence/
+*.bak
+*.backup_*

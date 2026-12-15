@@ -31,7 +31,7 @@
 
 ## 2. Weaknesses & Technical Debt
 
-- **Legacy Artifact Retention:** Storage of duplicate code drop subdirectories (`backend/Final_Project_moved_to_ml-model_source_copy/`) and pre-fix JSON persistence state backups.
+- **Legacy Artifact Retention (resolved Dec 2026):** The duplicate ML source drop, dashboard backups, pre-fix persistence snapshots and debug dumps were removed; runtime state under `backend/persistence/` is now git-ignored.
 - **Asynchronous File I/O in Async Loop:** Standard file writes in FastAPI logger hooks should use non-blocking `aiofiles` or background tasks to prevent loop blockage under high load.
 - **Authentication Depth:** Modern token authentication is present for WebSockets and Next.js routes, but full RBAC (Role-Based Access Control) can be further deepened.
 
@@ -47,6 +47,6 @@
 
 ## 4. Recommendations for Production Hardening
 
-1. **Clean Legacy Code Drops:** Remove redundant local directories as detailed in `docs/CLEANUP_REPORT.md`.
+1. **Keep the Tree Clean:** Runtime state, backups and debug dumps stay out of Git (see `.gitignore`).
 2. **Prometheus / Grafana Exporter:** Add standard `/metrics` endpoint to FastAPI backend for telemetry export.
 3. **Database Migration:** Transition JSON state persistence (`realtime_state.json`) to PostgreSQL/TimescaleDB for high-volume log storage.
