@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import time
 from dataclasses import dataclass, field
 from typing import Any, Callable
@@ -83,7 +84,7 @@ def current_ready(page: Page) -> None:
 def next_login(page: Page) -> None:
     page.goto(f"{NEXT_BASE}/login", wait_until="domcontentloaded")
     page.get_by_label("Username").fill("admin_sentra")
-    page.get_by_label("Password").fill("admin_sentra")
+    page.get_by_label("Password").fill(os.environ["MEDASHIELD_ADMIN_PASSWORD"])
     page.get_by_role("button", name="Sign in").click()
     page.wait_for_url("**/dashboard/overview", timeout=15000)
 

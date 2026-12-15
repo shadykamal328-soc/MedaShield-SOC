@@ -33,7 +33,7 @@ DATASET_PATH = BACKEND_DIR / "Final_Project" / "data" / "dataset.csv"
 
 BASE_URL = os.getenv("SENTRAIQ_AUDIT_BASE_URL", "http://127.0.0.1:8080").rstrip("/")
 WS_URL = os.getenv("SENTRAIQ_AUDIT_WS_URL", "ws://127.0.0.1:8080/ws/alerts")
-AUTH_SECRET = os.getenv("AUTH_SECRET", "change-me-in-production")
+AUTH_SECRET = os.environ["AUTH_SECRET"]
 
 RUN_ID = datetime.now().strftime("%Y%m%d_%H%M%S")
 OUT_DIR = WORKSPACE / "audit_outputs" / f"react_stack_runtime_audit_{RUN_ID}"
@@ -579,7 +579,7 @@ def dashboard_checks() -> dict[str, Any]:
 
         page.goto(f"{BASE_URL}/login", wait_until="domcontentloaded", timeout=20000)
         page.get_by_label("Username").fill("admin_sentra")
-        page.get_by_label("Password").fill("admin_sentra")
+        page.get_by_label("Password").fill(os.environ["MEDASHIELD_ADMIN_PASSWORD"])
         page.get_by_role("button", name="Sign in").click()
         page.wait_for_url("**/dashboard/**", timeout=15000)
 
@@ -621,7 +621,7 @@ def dashboard_checks() -> dict[str, Any]:
         mobile_page = mobile.new_page()
         mobile_page.goto(f"{BASE_URL}/login", wait_until="domcontentloaded", timeout=20000)
         mobile_page.get_by_label("Username").fill("admin_sentra")
-        mobile_page.get_by_label("Password").fill("admin_sentra")
+        mobile_page.get_by_label("Password").fill(os.environ["MEDASHIELD_ADMIN_PASSWORD"])
         mobile_page.get_by_role("button", name="Sign in").click()
         mobile_page.wait_for_url("**/dashboard/**", timeout=15000)
         mobile_page.goto(f"{BASE_URL}/dashboard/overview", wait_until="domcontentloaded", timeout=25000)
@@ -767,7 +767,7 @@ Bad HTTP statuses observed by browser: `{len(data["dashboard"]["bad_statuses"])}
 
 ## Notes
 
-- The React dashboard authenticated with `admin_sentra/admin_sentra`.
+- The React dashboard authenticated as `admin_sentra` (password from `MEDASHIELD_ADMIN_PASSWORD`).
 - WebSocket authentication used the compose `AUTH_SECRET` value.
 - Existing report colors are represented by backend status groups:
   red Type A auto-block, orange Type C review, purple Type B human block,

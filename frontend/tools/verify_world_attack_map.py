@@ -108,7 +108,7 @@ def install_mocks(page: Page) -> None:
 def login(page: Page) -> None:
     page.goto(f"{BASE}/login", wait_until="domcontentloaded")
     page.get_by_label("Username").fill("admin_sentra")
-    page.get_by_label("Password").fill("admin_sentra")
+    page.get_by_label("Password").fill(os.environ["MEDASHIELD_ADMIN_PASSWORD"])
     page.get_by_role("button", name="Sign in").click()
     page.wait_for_url("**/dashboard/**", timeout=10000)
 

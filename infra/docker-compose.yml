@@ -3,9 +3,10 @@ services:
     build:
       context: ../frontend
       dockerfile: ../infra/Dockerfile.frontend
+    env_file:
+      - ../.env
     environment:
       NODE_ENV: production
-      AUTH_SECRET: ${AUTH_SECRET:-change-me-in-production}
       FASTAPI_BASE_URL: http://backend:8000
     depends_on:
       backend:
@@ -20,13 +21,14 @@ services:
     image: sentraiq-next-clone-backend
     working_dir: /app
     command: ["uvicorn", "api:app", "--host", "0.0.0.0", "--port", "8000"]
+    env_file:
+      - ../.env
     environment:
       API_PORT: "8000"
       PORT: "8000"
       FIREBASE_BRIDGE_ENABLED: "false"
       REDIS_HOST: redis
       REDIS_PORT: "6379"
-      AUTH_SECRET: ${AUTH_SECRET:-change-me-in-production}
       SENTRAIQ_WS_AUTH_REQUIRED: "true"
     volumes:
       - ../backend:/app

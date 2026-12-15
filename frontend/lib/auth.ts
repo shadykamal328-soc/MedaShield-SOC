@@ -12,11 +12,23 @@ type TokenPayload = SessionUser & {
 
 const encoder = new TextEncoder();
 
-const USERS: Record<string, { password: string; role: Role; displayName: string }> = {
-  admin_sentra: { password: "admin_sentra", role: "admin", displayName: "System Admin" },
-  analyst_sentra: { password: "analyst_sentra", role: "analyst", displayName: "SOC Analyst" },
-  viewer_sentra: { password: "viewer_sentra", role: "viewer", displayName: "Read Only Viewer" }
+// Dashboard accounts. Passwords come only from the environment (see .env.example);
+// an account whose password variable is unset cannot sign in.
+const USERS: Record<string, { passwordEnv: string; role: Role; displayName: string }> = {
+  admin_sentra: { passwordEnv: "MEDASHIELD_ADMIN_PASSWORD", role: "admin", displayName: "System Admin" },
+  analyst_sentra: { passwordEnv: "MEDASHIELD_ANALYST_PASSWORD", role: "analyst", displayName: "SOC Analyst" },
+  viewer_sentra: { passwordEnv: "MEDASHIELD_VIEWER_PASSWORD", role: "viewer", displayName: "Read Only Viewer" }
 };
+
+function safeEqual(a: string, b: string): boolean {
+  const left = encoder.encode(a);
+  const right = encoder.encode(b);
+  let diff = left.length ^ right.length;
+  for (let i = 0; i < Math.max(left.length, right.length); i++) {
+    diff |= (left[i] ?? 0) ^ (right[i] ?? 0);
+  }
+  return diff === 0;
+}
 
 function base64UrlEncode(input: string | Uint8Array): string {
   const bytes = typeof input === "string" ? encoder.encode(input) : input;
@@ -36,7 +48,10 @@ function base64UrlDecode(input: string): string {
 }
 
 async function signingKey(): Promise<CryptoKey> {
-  const secret = process.env.AUTH_SECRET || "sentraiq-local-development-secret";
+  const secret = process.env.AUTH_SECRET;
+  if (!secret) {
+    throw new Error("AUTH_SECRET is not set. Copy .env.example to .env and set it.");
+  }
   return crypto.subtle.importKey(
     "raw",
     encoder.encode(secret),
@@ -53,7 +68,9 @@ async function sign(data: string): Promise<string> {
 
 export function authenticate(username: string, password: string): SessionUser | null {
   const record = USERS[username];
-  if (!record || record.password !== password) return null;
+  if (!record) return null;
+  const expected = process.env[record.passwordEnv];
+  if (!expected || !safeEqual(expected, password)) return null;
   return { username, role: record.role, displayName: record.displayName };
 }
 
@@ -71,7 +88,7 @@ export async function verifySessionToken(token: string | undefined | null): Prom
   const [encodedPayload, providedSignature] = token.split(".");
   if (!encodedPayload || !providedSignature) return null;
   const expectedSignature = await sign(encodedPayload);
-  if (expectedSignature !== providedSignature) return null;
+  if (!safeEqual(expectedSignature, providedSignature)) return null;
 
   try {
     const payload = JSON.parse(base64UrlDecode(encodedPayload)) as TokenPayload;

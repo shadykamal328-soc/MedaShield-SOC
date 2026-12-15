@@ -398,7 +398,7 @@ AUTH_TOKEN = os.getenv("SENTRAIQ_API_TOKEN", "").strip()
 WS_AUTH_REQUIRED = _env_bool("SENTRAIQ_WS_AUTH_REQUIRED", False)
 WS_AUTH_SECRET = os.getenv(
     "SENTRAIQ_WS_AUTH_SECRET",
-    os.getenv("AUTH_SECRET", "sentraiq-local-development-secret"),
+    os.getenv("AUTH_SECRET", ""),
 ).strip()
 RATE_LIMIT_LOCK = threading.RLock()
 RATE_LIMIT_BUCKETS: Dict[str, deque] = {}

@@ -12,7 +12,7 @@ from typing import Any
 import websockets
 
 
-SECRET = os.getenv("AUTH_SECRET", "sentraiq-local-development-secret")
+SECRET = os.environ["AUTH_SECRET"]
 WS_URL = os.getenv("WS_URL", "ws://127.0.0.1:18000/ws/alerts")
 
 
