@@ -26,7 +26,7 @@
 ## 🛡️ Features
 
 - 🛡️ **Real-time SOC Dashboard:** Live interactive monitoring interface displaying real-time network traffic velocity, active threat levels, and geographic IP attack maps.
-- 🤖 **AI-powered Network Intrusion Detection (NIDS):** Trained XGBoost & Scikit-Learn ML models classifying DDoS, SQL Injection, Port Scans, and Brute Force attacks with high precision.
+- 🤖 **AI-powered Network Intrusion Detection (NIDS):** Trained and compared Random Forest, XGBoost and Logistic Regression; the selected Random Forest model (92% accuracy) classifies DDoS, SQL Injection, Port Scans, and Brute Force attacks.
 - 📊 **Splunk Integration:** Native HTTP Event Collector (HEC) forwarder streaming SOC incidents directly to enterprise SIEM platforms.
 - 🔥 **Suricata IDS Rule Engine:** Live ingestion and correlation of Suricata threat alerts and signature matches.
 - ⚡ **FastAPI REST API:** High-performance asynchronous backend providing RESTful endpoints for analytics, alerts, and system health metrics.
@@ -45,7 +45,7 @@ The MedaShield SOC platform uses a decoupled, event-driven architecture designed
 ```
 +------------------+         +-------------------+         +-----------------------+
 |  Suricata IDS /  | ------> |   FastAPI         | ------> |  ML NIDS Engine       |
-|  Network Traffic |         |   Backend Server  |         |  (XGBoost Model)      |
+|  Network Traffic |         |   Backend Server  |         |  (Random Forest)      |
 +------------------+         +-------------------+         +-----------------------+
                                        |                               |
                                        v                               v
@@ -64,7 +64,7 @@ The MedaShield SOC platform uses a decoupled, event-driven architecture designed
 ### Component Interactivity Workflow:
 1. **Network Capture & IDS:** Live packet captures and Suricata IDS alerts are passed into the system ingestion pipeline.
 2. **FastAPI Backend:** Ingests raw telemetry, formats log structures, and dispatches data to the inference pipeline.
-3. **ML Engine:** Evaluates incoming traffic feature vectors against the trained XGBoost NIDS classifier to identify malicious patterns.
+3. **ML Engine:** Evaluates incoming traffic feature vectors against the trained Random Forest NIDS classifier to identify malicious patterns.
 4. **Splunk SIEM:** Formatted security event JSONs are forwarded via HTTP Event Collector (HEC) to Splunk for enterprise retention.
 5. **Suricata Correlation:** Signature alerts are matched against ML output to enrich threat severity ratings.
 6. **Report Generation:** Critical incidents automatically trigger PDF/JSON executive summary generation for SOC compliance.
@@ -78,7 +78,7 @@ The MedaShield SOC platform uses a decoupled, event-driven architecture designed
 |---|---|
 | **Backend** | Python 3.10+, FastAPI, Uvicorn, Gunicorn/Waitress, PySNMP, Redis |
 | **Frontend** | React 18, Next.js 16 (App Router), TypeScript, Zustand, Recharts, Leaflet, Lucide Icons |
-| **Machine Learning** | XGBoost, Scikit-Learn, Pandas, NumPy, Joblib, Jupyter Notebooks |
+| **Machine Learning** | Scikit-Learn (Random Forest), XGBoost (compared), Pandas, NumPy, Joblib, Jupyter Notebooks |
 | **Security & SIEM** | Splunk HEC, Suricata IDS, AbuseIPDB API, VirusTotal API, Firebase Admin SDK |
 | **Infrastructure** | Docker, Docker Compose, Nginx, Redis 8 Alpine |
 | **Data & Storage** | JSON State Persistence, Redis Cache |
@@ -104,7 +104,7 @@ mediasheild-soc/
 │   └── package.json          # Node.js dependencies
 ├── ml-model/                 # NIDS Machine Learning Pipeline
 │   ├── api/                  # FastAPI inference microservice
-│   ├── pipeline/             # XGBoost model predictor & attack engine
+│   ├── pipeline/             # Random Forest model predictor & attack engine
 │   ├── model/                # Model evaluation plots & artifacts
 │   └── notebooks/            # EDA and model training notebooks
 ├── infra/                    # Containerization & Deployment Setup
