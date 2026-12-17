@@ -48,7 +48,7 @@
 ## 🛡️ Features
 
 - 🛡️ **Real-time SOC Dashboard:** Live interactive monitoring interface displaying real-time network traffic velocity, active threat levels, and geographic IP attack maps.
-- 🤖 **AI-powered Network Intrusion Detection (NIDS):** Trained and compared Random Forest, XGBoost and Logistic Regression; the selected Random Forest model (92% accuracy) classifies DDoS, SQL Injection, Port Scans, and Brute Force attacks.
+- 🤖 **AI-powered Network Intrusion Detection (NIDS):** Trained and compared Random Forest, XGBoost and Logistic Regression; the selected Random Forest model (95% accuracy, 0.97 ROC-AUC) classifies DDoS, SQL Injection, Port Scans, and Brute Force attacks.
 - 📊 **Splunk Integration:** Native HTTP Event Collector (HEC) forwarder streaming SOC incidents directly to enterprise SIEM platforms.
 - 🔥 **Suricata IDS Rule Engine:** Live ingestion and correlation of Suricata threat alerts and signature matches.
 - ⚡ **FastAPI REST API:** High-performance asynchronous backend providing RESTful endpoints for analytics, alerts, and system health metrics.
