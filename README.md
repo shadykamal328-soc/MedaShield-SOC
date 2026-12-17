@@ -17,6 +17,28 @@
 
 </div>
 
+<div align="center">
+
+**[▶ Live demo](https://sentraq-simulation.shadykamal328.workers.dev/dashboard)** · **[📘 Project report (166 pages)](docs/documentation.pdf)** · **[🎞 Presentation](https://canva.link/b12873hnini6egl)**
+
+</div>
+
+---
+
+## 🔎 At a glance
+
+| | |
+|---|---|
+| **Lab** | Simulated hospital network on VMware: OPNsense firewall, VyOS core router, segmented doctor / care / server / management zones |
+| **Telemetry** | TCP syslog, Suricata IDS and Splunk Universal Forwarder into one Splunk index |
+| **Detection** | 19 hospital correlation rules (HOSP-001 to HOSP-019) written in SPL, from SSH brute force to log tampering |
+| **AI triage** | Splunk webhook to a FastAPI service; a Random Forest NIDS model scores each alert. High confidence is auto-blocked, the rest goes to an analyst |
+| **Human review** | Android analyst app with Firebase push alerts: approve or reject the block, browse incidents and telemetry |
+| **Response** | Splunk-mediated containment on OPNsense, plus color-coded PDF incident reports |
+| **Clinical side** | MQTT patient-vitals feed and a doctor application, isolated from the admin zone |
+
+<p align="center"><img src="docs/images/architecture-flow.jpg" alt="MedaShield SOC data flow" width="640"></p>
+
 ---
 
 "AI-powered Security Operations Center (SOC) platform for protecting hospital networks using real-time monitoring, machine learning, and automated incident detection."
@@ -206,8 +228,80 @@ Create a `.env` file in the project root based on `.env.example`. Docker Compose
 
 ## 📷 Screenshots
 
-| SOC Dashboard | Live World Attack Map |
+### SOC dashboard
+| Overview | Threat analytics |
 |---|---|
+| ![SOC dashboard overview](docs/images/dashboard-overview.jpg) | ![Threat analytics](docs/images/dashboard-threat-analytics.jpg) |
+
+| Live world attack map | Automated incident reports |
+|---|---|
+| ![World attack map](frontend/artifacts/world-map/world-attack-map-desktop.png) | ![Incident reports](docs/images/incident-reports.jpg) |
+
+### Splunk detection
+| Scheduled alerts in Splunk | Brute force leading to compromise (SPL) |
+|---|---|
+| ![Splunk alerts](docs/images/splunk-alerts.jpg) | ![Brute force SPL](docs/images/splunk-bruteforce-spl.jpg) |
+
+```spl
+index="main" sourcetype="syslog" ("authentication failure" OR "incorrect password" OR "Failed password" OR "Accepted password")
+| eval action = if(match(_raw, "(?i)authentication failure|incorrect password|Failed password"), "failure", if(match(_raw, "(?i)Accepted password"), "success", "unknown"))
+| rex field=_raw "for (?:invalid user )?(?<ext_user_ssh>\S+) from"
+| rex field=_raw "(?i)user=(?<ext_user_pam>\S+)"
+| eval target_user = coalesce(user, ext_user_ssh, ext_user_pam, "unknown")
+| rex field=_raw "(?i)from (?<src_ip>\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})"
+| rex field=_raw "(?i)to (?<dst_ip>\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})"
+| fillnull value="Local/Console" src_ip
+| eval dst_ip = coalesce(dst_ip, host)
+| bin _time span=15m
+| stats count(eval(action="failure")) as Failed_Logins, count(eval(action="success")) as Successful_Logins values(host) as Target_System by target_user, src_ip, dst_ip, _time
+| where Failed_Logins >= 5
+| eval Alert_Type = if(Successful_Logins > 0, "Critical: Brute Force COMPROMISED", "Warning: Brute Force Attempt")
+| table _time, Alert_Type, target_user, src_ip, dst_ip, Target_System, Failed_Logins, Successful_Logins
+| sort - _time
+```
+
+### Hospital detection rules (HOSP-001 to HOSP-019)
+
+| Rule | What it detects | Stage |
+|---|---|---|
+| HOSP-001 | SSH brute force against infrastructure or Linux hosts | A · Authentication |
+| HOSP-002 | Brute force followed by a successful login | A · Authentication |
+| HOSP-003 | Privileged login to critical assets | A · Authentication |
+| HOSP-004 | Login to critical assets from outside the management subnet | A · Authentication |
+| HOSP-005 | Local account creation, deletion or modification | B · Linux admin |
+| HOSP-006 | Sudo privilege escalation and sensitive admin commands | A · Linux admin |
+| HOSP-007 | Cron or systemd persistence | B · Linux admin |
+| HOSP-008 | Suspicious package installation or removal | B · Linux admin |
+| HOSP-009 | OPNsense deny burst or scan behaviour | C · Control plane |
+| HOSP-010 | Unexpected access into doctor or care zones | D · East-west |
+| HOSP-011 | Doctor or care host reaching the management subnet | D · East-west |
+| HOSP-012 | Doctor or care host reaching server and monitoring networks | D · East-west |
+| HOSP-013 | OPNsense or VyOS configuration change | C · Control plane |
+| HOSP-014 | Critical host stopped sending logs | C · Monitoring health |
+| HOSP-015 | Packet capture tools on unauthorised hosts | B · Linux admin |
+| HOSP-016 | Rogue DHCP, duplicate IP, gateway impersonation or ARP confusion | C · Monitoring health |
+| HOSP-017 | Syslog service restart or log path tampering | B · Linux admin |
+| HOSP-018 | Monitoring blindness indicators | C · Monitoring health |
+| HOSP-019 | Time change or evidence destruction commands | B · Linux admin |
+
+Validation status for each rule is documented in chapter 6 of the [project report](docs/documentation.pdf).
+
+### Lab network and AI decision flow
+| Lab topology | Alert decision states |
+|---|---|
+| ![Lab topology](docs/images/lab-topology.jpg) | ![AI decision states](docs/images/ai-decision-states.jpg) |
+
+### Analyst and doctor apps
+| Mobile: threat intel | Mobile: incident repository | Doctor app: live patient monitor |
+|---|---|---|
+| <img src="docs/images/mobile-threat-intel.jpg" width="220"> | <img src="docs/images/mobile-incidents.jpg" width="220"> | ![Doctor app](docs/images/doctor-app-patient-monitor.jpg) |
+
+### Model training
+| Class balance | Feature correlation |
+|---|---|
+| ![Class distribution](ml-model/model/01_class_distribution.png) | ![Feature correlation heatmap](ml-model/model/03_correlation_heatmap.png) |
+
+---|---|
 | ![SOC dashboard](docs/images/dashboard_new_screenshot.png) | ![World attack map](frontend/artifacts/world-map/world-attack-map-desktop.png) |
 
 | Training Data: Class Balance | Feature Correlation |
